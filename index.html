@@ -15,7 +15,24 @@
 .thanks .gallery{margin-top:18px;}
 .wishes .wishlist{max-height:220px;min-height:36px;flex-shrink:1;}
 .wishes .wish{white-space:pre-wrap;}
-</style></head><body><div class="hearts" aria-hidden="true"></div><main>
+
+/* Opening invitation and background music */
+.opening{position:fixed;inset:0;z-index:100;overflow:hidden;pointer-events:none;display:flex;justify-content:center;perspective:1200px;}
+.opening-inner{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden;}
+.door{position:absolute;top:0;bottom:0;width:50.1%;background:radial-gradient(ellipse at 50% 45%,#d63137 0%,#a70b1b 65%,#790614 100%);border:2px solid #d6aa58;box-shadow:inset 0 0 35px #50051180;transition:transform 1.65s cubic-bezier(.65,.04,.2,1);}
+.door:before{content:'';position:absolute;inset:18px 12px;border:1px solid #e9c77c;border-radius:90px 90px 8px 8px;box-shadow:0 0 0 5px #b51c26,0 0 0 6px #cda35e;}
+.door-left{left:0;transform-origin:left center;}
+.door-right{right:0;transform-origin:right center;}
+.door:after{content:'囍';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:400 clamp(40px,13vw,75px) Georgia,serif;color:#f5d58d;text-shadow:0 2px 5px #700813;}
+.opening-seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#ffe6a5,#c68d38);border:3px double #fff0bf;color:#a6091b;font:400 43px 'Great Vibes',Georgia,serif;box-shadow:0 4px 22px #46040a80;transition:opacity .35s,transform .5s;}
+.opening.is-open .door-left{transform:translateX(-105%) rotateY(-12deg);}
+.opening.is-open .door-right{transform:translateX(105%) rotateY(12deg);}
+.opening.is-open .opening-seal{opacity:0;transform:translate(-50%,-50%) scale(.65);}
+.music-toggle{position:fixed;right:max(12px,calc((100vw - 480px)/2 + 12px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:23px;border-radius:50%;background:#a80919e8;color:#ffe7ac;box-shadow:0 3px 12px #600a1440;}
+.music-toggle.playing{animation:musicPulse 2.8s ease-in-out infinite;}
+@keyframes musicPulse{50%{box-shadow:0 0 0 5px #c9944540;}}
+@media(prefers-reduced-motion:reduce){.opening{display:none}.music-toggle.playing{animation:none}}
+</style></head><body><div class="hearts" aria-hidden="true"></div><div class="opening" id="opening" aria-hidden="true"><div class="opening-inner"><div class="door door-left"></div><div class="door door-right"></div><div class="opening-seal">Hỷ</div></div></div><audio id="weddingMusic" preload="none" playsinline></audio><button type="button" id="musicToggle" class="music-toggle" aria-label="Bật nhạc nền" aria-pressed="false" title="Bật nhạc nền">♪</button><main>
 <section class="hero"><div class="eyebrow">THE WEDDING • 03.01.2027</div><img class="photo" src="anh1.jpg" alt="Ảnh cưới Ngọc Khánh và Hà Bibii"><h1 class="script"><small>Nhà này có</small> Hỷ</h1><div class="ornament">囍</div><p>Kính mời</p><div class="guest" id="guest">Quý khách</div><p>đến chung vui cùng gia đình.</p><div class="status" id="gueststatus" role="status"></div></section>
 <section><h2>Save the Date</h2><div class="ornament">♥</div><div class="panel"><div class="ribbon">Tháng 01, 2027</div><div class="calendar" id="calendar"></div></div><div class="count" id="count"></div><img class="chibi" src="chibi-calendar.png" alt="Cặp đôi chibi"></section>
 <section class="family"><h2>Hai gia đình</h2><div class="ornament">♥</div><div class="panel"><div class="ribbon">Nhà trai</div><p>197 Minh Khai, Nam Định<br>tỉnh Ninh Bình</p></div><div class="panel"><div class="ribbon">Nhà gái</div><p>Vĩnh Yên, Vĩnh Phúc<br>Phú Thọ</p></div><img class="chibi" src="chibi-family.png" alt="Cặp đôi chibi"></section>
@@ -59,4 +76,25 @@ init();
 for(const d of ['T2','T3','T4','T5','T6','T7','CN']){const s=document.createElement('span');s.className='weekday';s.textContent=d;$('calendar').append(s)}for(let i=-3;i<=31;i++){const s=document.createElement('span');if(i>0)s.textContent=i;if(i===3)s.className='day3';$('calendar').append(s)}
 function countdown(){let t=Math.max(0,Math.floor((new Date('2027-01-03T10:00:00+07:00')-Date.now())/1000));$('count').innerHTML=[[Math.floor(t/86400),'Ngày'],[Math.floor(t/3600)%24,'Giờ'],[Math.floor(t/60)%60,'Phút'],[t%60,'Giây']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}countdown();setInterval(countdown,1000);
 document.querySelectorAll('.gallery img').forEach(im=>im.onclick=()=>{$('viewer').querySelector('img').src=im.src;$('viewer').showModal()});for(let i=0;i<13;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-delay:${-Math.random()*10}s;animation-duration:${8+Math.random()*9}s`;document.querySelector('.hearts').append(h)}
+
+/* Alternate the two songs continuously, respecting browser autoplay restrictions. */
+(function(){
+ const audio=document.getElementById('weddingMusic');
+ const button=document.getElementById('musicToggle');
+ const tracks=['i%20do.mp3','biw.mp3'];
+ let index=0, optedOut=false, pending=false;
+ audio.src=tracks[index];audio.volume=.55;
+ function update(){const playing=!audio.paused;button.classList.toggle('playing',playing);button.setAttribute('aria-pressed',String(playing));button.setAttribute('aria-label',playing?'Tắt nhạc nền':'Bật nhạc nền');button.title=playing?'Tắt nhạc nền':'Bật nhạc nền';button.textContent=playing?'♫':'♪';}
+ async function play(){if(optedOut||pending||!audio.paused)return;pending=true;try{await audio.play();}catch(e){}finally{pending=false;update();}}
+ function next(){index=(index+1)%tracks.length;audio.src=tracks[index];play();}
+ audio.addEventListener('ended',next);
+ audio.addEventListener('play',update);audio.addEventListener('pause',update);
+ button.addEventListener('click',()=>{if(!audio.paused||pending){optedOut=true;audio.pause();}else{optedOut=false;play();}update();});
+ function gesture(e){if(e.target.closest&&e.target.closest('#musicToggle'))return;if(!optedOut&&audio.paused)play();}
+ document.addEventListener('pointerdown',gesture,{passive:true});document.addEventListener('touchend',gesture,{passive:true});document.addEventListener('keydown',gesture);
+ play();
+ const opening=document.getElementById('opening');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){opening.remove();return;}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{opening.classList.add('is-open');setTimeout(()=>opening.remove(),1750);},650);}));
+})();
 </script></body></html>
