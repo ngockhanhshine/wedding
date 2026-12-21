@@ -45,6 +45,26 @@ main::-webkit-scrollbar{display:none;}
 .page-frame>.gift.opened{min-height:853.333px;}
 .wishlist{overscroll-behavior:contain;touch-action:pan-y;}
 @media(prefers-reduced-motion:reduce){main{scroll-behavior:auto;}}
+
+/* V4.4: reserve the upper double-happiness artwork on middle pages. */
+.page-frame>section:not(.hero):not(.thanks){
+  padding-top:270px;
+  padding-bottom:45px;
+  justify-content:center;
+}
+.page-frame>section:not(.hero):not(.thanks)>h2{font-size:44px;flex-shrink:0;}
+.page-frame>section:not(.hero):not(.thanks)>.chibi{min-height:0;max-height:135px;flex-shrink:1;}
+.page-frame>.wishes>.chibi{max-height:75px;}
+.page-frame>.wishes .wishlist{max-height:125px;min-height:36px;}
+.page-frame>.wishes textarea{height:55px;}
+.page-frame>.gift:not(.opened)>#giftimg{max-height:180px;min-height:0;}
+.page-frame>.gift.opened>h2{font-size:36px;}
+.page-frame>.gift.opened>#giftimg{height:65px;flex-shrink:1;min-height:0;}
+.page-frame>.gift.opened .qrimage{width:145px;}
+.page-frame>.gift.opened .qrpanel{padding:8px;}
+.page-frame>.invitation .names{font-size:40px;margin:6px 0;}
+.page-frame>.invitation .venue{margin:8px 0;}
+.page-frame>section:not(.hero):not(.thanks) .ornament{margin:6px 0 10px;}
 </style></head><body><div class="hearts" aria-hidden="true"></div><div class="opening" id="opening" aria-hidden="true"><div class="opening-inner"><div class="door door-left"></div><div class="door door-right"></div><div class="opening-seal">Hỷ</div></div></div><audio id="weddingMusic" preload="none" playsinline></audio><button type="button" id="musicToggle" class="music-toggle" aria-label="Bật nhạc nền" aria-pressed="false" title="Bật nhạc nền">♪</button><main>
 <section class="hero"><div class="eyebrow">THE WEDDING • 03.01.2027</div><img class="photo" src="anh1.jpg" alt="Ảnh cưới Ngọc Khánh và Hà Bibii"><h1 class="script"><small>Nhà này có</small> Hỷ</h1><div class="ornament">囍</div><p>Kính mời</p><div class="guest" id="guest">Quý khách</div><p>đến chung vui cùng gia đình.</p><div class="status" id="gueststatus" role="status"></div></section>
 <section><h2>Save the Date</h2><div class="ornament">♥</div><div class="panel"><div class="ribbon">Tháng 01, 2027</div><div class="calendar" id="calendar"></div></div><div class="count" id="count"></div><img class="chibi" src="chibi-calendar.png" alt="Cặp đôi chibi"></section>
